@@ -1,0 +1,91 @@
+[project]
+name = "avito-tech"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+
+dependencies = [
+    "aiomysql>=0.3.2",
+    "aiosqlite>=0.21.0",
+    "cryptography>=46.0.3",
+    "fastapi>=0.121.3",
+    "httpx>=0.28.1",
+    "loguru>=0.7.3",
+    "pydantic>=2.11.7",
+    "pydantic-settings>=2.10.1",
+    "pymysql>=1.1.2",
+    "sqlalchemy>=2.0.43",
+    "uvicorn>=0.38.0",
+]
+
+[dependency-groups]
+dev = [
+    "alembic>=1.17.2",
+    "deptry>=0.24.0",
+    "pytest>=8.4.1",
+    "pytest-asyncio>=1.3.0",
+    "pytest-mock>=3.14.1",
+    "taskipy>=1.14.1",
+]
+
+[tool.ruff]
+indent-width = 4
+respect-gitignore = true
+line-length = 120
+src = [".", "app"]
+extend-exclude = ["migrations", "__pycache__", "migrations/versions/**"]
+
+[tool.ruff.format]
+docstring-code-format = true
+indent-style = "space"
+line-ending = "native"
+quote-style = "double"
+skip-magic-trailing-comma = false
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D", "FIX", "RUF", "TD", "COM812", "S101", "ERA001", "PLR2004",
+    "E501", "T201", "S113", "S104", "TC001", "G004", "TC002", "UP047",
+    "EM102", "C901", "FBT002", "FBT003", "TC003", "TC006", "TRY301"
+]
+isort.split-on-trailing-comma = false
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["INP001"]
+"alembic/**" = ["INP001"]
+"tests/**" = ["ANN201", "ARG001"]
+
+[tool.basedpyright]
+reportUnannotatedClassAttribute = false
+reportUnknownMemberType = true
+reportAny = false
+reportExplicitAny = false
+ignore = ["migrations/versions/**"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.taskipy.tasks]
+clean = "cleaner -u python --delete"
+lint = "ruff check --no-cache ."
+format = "ruff format --no-cache ."
+precommit = "task format && task lint"
+dump = "dumper .py .json .toml .ini -id .venv -id .git -id .github -id migrations/versions"
+db-rev = "alembic revision --autogenerate -m"
+db-up = "alembic upgrade head"
+db-dn = "alembic downgrade -1"
+
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
+prepend_sys_path = ["."]
+output_encoding = "utf-8"
+version_path_separator = "os"
+
+[tool.alembic.logging]
+level = "INFO"
